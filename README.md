@@ -43,7 +43,7 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 ## Install
 
-1. Download `gymlog-local-1.0.1.apk` from the [Releases](../../releases) page, or from the latest
+1. Download `gymlog-local-1.0.2.apk` from the [Releases](../../releases) page, or from the latest
    *build* run under Actions (artifact `gymlog-local-apk`).
 2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
    Android asks.

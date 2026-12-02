@@ -194,11 +194,11 @@
   function routineFigure(r) {
     var P = [], Sx = [];
     r.items.forEach(function (i) {
-      var e = S.byId[i.exercise_id]; if (!e) return;
+      var e = E.exercise(i.exercise_id); if (!e) return;
       (e.primary || []).forEach(function (m) { if (P.indexOf(m) < 0) P.push(m); });
     });
     r.items.forEach(function (i) {
-      var e = S.byId[i.exercise_id]; if (!e) return;
+      var e = E.exercise(i.exercise_id); if (!e) return;
       (e.secondary || []).forEach(function (m) { if (P.indexOf(m) < 0 && Sx.indexOf(m) < 0) Sx.push(m); });
     });
     return window.Anatomy ? window.Anatomy.figure('front', P, Sx).outerHTML : '';
