@@ -39,7 +39,8 @@
       routines: [],      // {id,name,position,items:[{exercise_id,target_sets,target_reps,target_weight}]}
       custom: [],        // the user's own exercises, same shape as the library's
       edits: {},         // library id -> changed fields
-      hidden: [],        // library ids deleted from the list (history keeps the name)
+      hidden: [],        // (old) library ids removed from the list; now folded into `collection`
+      collection: null,  // ids of the library exercises in your lists; null = the 29 favourites
       art: {},           // exercise id -> {thumb:bool, gif:bool}; the images live in the store
       settings: { unit: 'kg', statDays: 180, heat: 'sets' },
       sampled: false     // the sample routines were offered once (never again after deleting)
@@ -48,11 +49,16 @@
 
   /* A starter plan, shipped once and deletable like any routine. Ids are the
      dataset numbers. */
-  var SAMPLE_PREFIX = 'Sample Full-Body Routine';
   var SAMPLE_DAYS = [
-    [[1760, 3, 10], [289, 3, 10], [861, 3, 10], [405, 3, 10], [241, 3, 12], [276, 3, 12]],
-    [[85, 3, 8], [314, 3, 10], [2330, 3, 10], [334, 3, 12], [599, 3, 12], [294, 3, 12]],
-    [[336, 3, 10], [662, 3, 12], [652, 3, 6], [1409, 3, 10], [605, 3, 15], [313, 3, 12]]
+    ['Chest & Biceps', [['Barbell Flat Bench Press', 3, 8], ['Machine Chest Press (incline)', 3, 10],
+      ['Machine Chest Press', 3, 10], ['Machine Chest Fly', 3, 12],
+      ['Scott Machine Biceps Curl', 3, 10], ['Dumbbell Alternating Biceps Curl', 3, 12]]],
+    ['Shoulders & Triceps', [['Machine Shoulder Press', 3, 10], ['Dumbbell Lateral Raise', 3, 12],
+      ['Dumbbell Front Raise', 3, 12], ['Rear Delt Fly', 3, 12],
+      ['Machine Triceps Press', 3, 10], ['Triceps Extension Machine (seated)', 3, 12]]],
+    ['Back & Legs', [['Lat Pulldown', 3, 10], ['Pulley Machine Row (seated)', 3, 10],
+      ['Lower Back Hyperextensions', 3, 12], ['Leg Press Machine', 3, 10],
+      ['Pelvic Lift', 3, 12], ['Machine Calf Raise', 3, 15]]]
   ];
 
   // ================================================================ storage
@@ -154,12 +160,14 @@
     var fresh = db.routines.length === 0;
     db.sampled = true;
     if (fresh) {
+      var byName = {};
+      this.lib.forEach(function (e) { if (e.fav) byName[e.name] = e.id; });
       SAMPLE_DAYS.forEach(function (day, i) {
-        var items = day.filter(function (x) { return self.libById[x[0]]; }).map(function (x) {
-          return { exercise_id: x[0], target_sets: x[1], target_reps: x[2], target_weight: null };
+        var items = day[1].filter(function (x) { return byName[x[0]]; }).map(function (x) {
+          return { exercise_id: byName[x[0]], target_sets: x[1], target_reps: x[2], target_weight: null };
         });
-        db.routines.push({ id: db.next.routine++, name: SAMPLE_PREFIX + ' - Day ' + (i + 1),
-                           position: i + 1, items: items });
+        if (!items.length) return;
+        db.routines.push({ id: db.next.routine++, name: day[0], position: i + 1, items: items });
       });
     }
     return this.save();
@@ -185,18 +193,51 @@
     if (!base) return null;
     var e = Object.assign({}, base, this.db.edits[id] || {});
     e.custom = id >= CUSTOM_BASE;
-    e.hidden = this.db.hidden.indexOf(id) > -1;
+    e.hidden = !this.inCollection(id);
+    e.picked = !e.custom && !e.hidden;               // in your lists, so it can be taken out of them
     e.art = this.db.art[id] || null;
     // The dataset's pictures carry Gym visual's credit; the user's own don't.
     e.credit = !e.custom && !(e.art && e.art.gif);
     return e;
   };
 
-  /* Everything selectable: the library (minus deleted ones) plus your own. */
+  /* The 29 favourites are in your lists to begin with; Add exercises brings in more. */
+  Engine.prototype.collectionSet = function () {
+    var c = this.db.collection, m = {};
+    if (!c) this.lib.forEach(function (e) { if (e.fav) m[e.id] = 1; });
+    else c.forEach(function (id) { m[id] = 1; });
+    (this.db.hidden || []).forEach(function (id) { delete m[id]; });
+    return m;
+  };
+  Engine.prototype.inCollection = function (id) { return !!this.collectionSet()[+id]; };
+  Engine.prototype.addToCollection = function (ids) {
+    var m = this.collectionSet(), n = 0;
+    ids.forEach(function (id) { id = +id; if (!m[id]) { m[id] = 1; n++; } });
+    this.db.hidden = [];
+    this.db.collection = Object.keys(m).map(Number);
+    return this.save().then(function () { return n; });
+  };
+  /* Takes it out of your lists only. Nothing is deleted: past sessions still show it. */
+  Engine.prototype.removeFromCollection = function (id) {
+    var m = this.collectionSet();
+    delete m[+id];
+    this.db.hidden = [];
+    this.db.collection = Object.keys(m).map(Number);
+    return this.save();
+  };
+  /* The whole library, for the Add exercises list. */
+  Engine.prototype.allExercises = function () {
+    var self = this;
+    return this.lib.map(function (b) { return self.exercise(b.id); }).sort(function (a, b) {
+      return a.group < b.group ? -1 : a.group > b.group ? 1 : a.name.localeCompare(b.name);
+    });
+  };
+
+  /* What is in your lists: your collection plus your own exercises. */
   Engine.prototype.exercises = function () {
-    var self = this, out = [];
+    var self = this, out = [], m = this.collectionSet();
     this.lib.forEach(function (b) {
-      if (self.db.hidden.indexOf(b.id) === -1) out.push(self.exercise(b.id));
+      if (m[b.id]) out.push(self.exercise(b.id));
     });
     this.db.custom.forEach(function (c) { if (!c.archived) out.push(self.exercise(c.id)); });
     return out.sort(function (a, b) {
@@ -274,7 +315,7 @@
       var e = this.db.custom.find(function (x) { return x.id === id; });
       if (e && used) e.archived = true;
       else this.db.custom = this.db.custom.filter(function (x) { return x.id !== id; });
-    } else if (this.db.hidden.indexOf(id) === -1) this.db.hidden.push(id);
+    }
     var hadArt = this.db.art[id];
     delete this.db.art[id];
     return this.save().then(function () {
@@ -282,11 +323,6 @@
     });
   };
 
-  Engine.prototype.restoreHidden = function () {
-    var n = this.db.hidden.length;
-    this.db.hidden = [];
-    return this.save().then(function () { return n; });
-  };
 
   /* Your own picture for an exercise, as a data URL. */
   Engine.prototype.setArt = function (id, kind, dataUrl) {

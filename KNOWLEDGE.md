@@ -15,7 +15,7 @@ stays as it is and is separate.
 | Server | **None.** No link to gkassar.com or any other server. The CSP in `index.html` only allows the app's own files |
 | Accounts | None. One database for whoever installs it |
 | GEORGE | Doesn't exist here: no admin, no "his 29", no import button, no request-an-account |
-| Exercises | The original dataset as is: 1,324 (id = the dataset number, e.g. 584 = `0584-dRTfGZT`) |
+| Exercises | Dataset minus 28 twins (1,296) + 29 favourites = 1,325 (id = the dataset number, e.g. 584 = `0584-dRTfGZT`) |
 | Pictures | Inside the app (`www/media`, ~137 MB, 2,648 files), put in by the owner before building |
 | Export | Excel (.xlsx) built on the phone: Save (Documents/Gymlog) or Share (Drive, email, …). No Google sign-in. Drive works through the share menu |
 | Licence | Data MIT; pictures © Gym visual, which need their own licence for anything beyond private use |
@@ -27,7 +27,7 @@ stays as it is and is separate.
   written atomically (temp file, then rename) to the app's private files
   folder through Capacitor Filesystem. In a browser it falls back to
   IndexedDB.
-- What the engine stores: sessions, sets, routines, your own exercises
+- What the engine stores: sessions, sets, routines, your exercise collection
   (ids from 100000), edits to library exercises, hidden (deleted) library
   ids, your own pictures (as separate entries), and settings (unit, range,
   heat metric).
@@ -42,7 +42,7 @@ stays as it is and is separate.
   GymRun books 2 and 3 are read as minutes.
 - `www/assets/app.js` holds the screens, adapted from the web app: no
   sign-in, sync, install prompt or admin. It adds the Backup + Settings cards
-  on Progress, "Delete all my data", "Bring back deleted library exercises",
+  on Progress, "Delete all my data", 
   "Undo my changes" on edited library exercises, and the Android back button.
 
 ## Tested (1 Nov 2026)
@@ -50,7 +50,7 @@ stays as it is and is separate.
 - `npm test`: 10/10 pass, including import of the real GymRun log (30 days,
   917 sets; 25 names not in the dataset become own exercises).
 - In the browser (Chromium, phone size):
-  - opens with no sign-in; 1,324 exercises; no GEORGE;
+  - opens with no sign-in; 1,325 exercises; no GEORGE;
   - cards show the 180×180 GIF with the credit, the side deltoid lit and
     the steps;
   - logging fills in the last numbers; a reload mid-session keeps it;

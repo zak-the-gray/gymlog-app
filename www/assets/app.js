@@ -493,7 +493,7 @@
       ['All'].concat(G.GROUPS).filter(function (g) {
         return g === 'All' || S.exercises.some(function (e) { return e.group === g; });
       }).map(function (g) {
-        return '<button class="chip" data-g="' + esc(g) + '" aria-pressed="' + (g === sel) + '">' + esc(g) + '</button>';
+        return '<button class="chip" data-g="' + esc(g) + '" aria-pressed="' + (g === sel) + '">' + esc(g === 'All' ? 'All Favorites' : g) + '</button>';
       }).join('') + '</div>';
   }
   function exRow(e, attr) {
@@ -512,7 +512,7 @@
     var sheet = openSheet('Add exercise',
       '<div class="searchbar">' + icon('search') + '<input class="input" id="q" placeholder="Search name, muscle, equipment" autocomplete="off"></div>' +
       groupChips('gchips', g) + '<div class="card" id="exlist"></div>' +
-      '<button class="btn btn-ghost btn-block btn-sm" id="newex" style="margin-top:12px">Create your own exercise</button>');
+      '<button class="btn btn-block btn-sm" id="impex" style="margin-top:12px">Add exercises from the library</button>');
     function draw() {
       var list = filterList(S.exercises, q, g);
       if (!q) list = list.slice().sort(function (a, b) { return (used[b.id] || 0) - (used[a.id] || 0); });
@@ -539,8 +539,8 @@
         draw();
       });
     });
-    $('#newex', sheet).addEventListener('click', function () {
-      editExercise(null, function (id) { if (typeof onPick === 'function') onPick(id); else run(E.addToPlan(S.active.id, id), function () { trainActive(); logSheet(id); }); });
+    $('#impex', sheet).addEventListener('click', function () {
+      importSheet(function () { pickExercise(onPick); });
     });
     draw();
   }
@@ -715,12 +715,10 @@
           ['kg', 'lb'].map(function (u) { return '<button data-u="' + u + '" aria-pressed="' + (st.unit === u) + '">' + u + '</button>'; }).join('') + '</div></div>' +
         '<div><span class="tiny muted">Body map shading</span><div class="seg" id="heatm" style="margin-top:6px">' +
           [['sets', 'Working sets'], ['volume', 'Weight × reps']].map(function (h) { return '<button data-h="' + h[0] + '" aria-pressed="' + (st.heat === h[0]) + '">' + h[1] + '</button>'; }).join('') + '</div></div>' +
-        (E.db.hidden.length ? '<button class="btn btn-sm btn-ghost btn-block" id="unhide">Bring back ' + E.db.hidden.length + ' deleted library exercise' + (E.db.hidden.length > 1 ? 's' : '') + '</button>' : '') +
         '<button class="btn btn-sm btn-ghost btn-block" id="wipe" style="color:var(--flame)">Delete all my data</button>' +
       '</div></div>' +
-      '<p class="tiny muted" style="margin:16px 2px 0;line-height:1.5">Gymlog · everything stays on this phone, no account. ' +
-        'Exercise data: exercises-dataset © Hasan Emir Yıldırım, MIT licence. Exercise pictures © Gym visual — ' +
-        'https://gymvisual.com/.</p>';
+      '<p class="tiny muted" style="margin:16px 2px 0;line-height:1.5">Gymlog Local · everything stays on this phone, no account. ' +
+        'Exercise data: exercises-dataset © Hasan Emir Yıldırım, MIT licence.</p>';
   }
 
   function wireBackup() {
@@ -734,9 +732,6 @@
     });
     $('#heatm').querySelectorAll('[data-h]').forEach(function (b) {
       b.addEventListener('click', function () { E.setSetting('heat', b.dataset.h).then(viewProgress); });
-    });
-    if ($('#unhide')) $('#unhide').addEventListener('click', function () {
-      run(E.restoreHidden(), function (n) { toast(n + ' exercises back in the list'); viewProgress(); });
     });
     $('#wipe').addEventListener('click', function () {
       if (!confirm('Delete every session, set, routine and your own exercises from this phone?')) return;
@@ -922,13 +917,14 @@
 
   // ================================================================ EXERCISES
   function viewLibrary() {
-    setView(head('Exercises', S.exercises.length + ' exercises') +
+    setView(head('Exercises', S.exercises.length + ' in your collection') +
       '<div class="screen">' +
         '<div class="searchbar">' + icon('search') + '<input class="input" id="lq" placeholder="Search name, muscle, equipment" value="' + esc(S.exFilter) + '"></div>' +
         groupChips('lg', S.exGroup) +
         '<div class="card" id="llist"></div>' +
-        '<button class="btn btn-block" id="lnew" style="margin-top:12px">' + icon('plus') + 'Create your own exercise</button>' +
-        '<p class="credit" style="text-align:center;margin-top:14px">Exercise pictures © Gym visual — https://gymvisual.com/</p>' +
+        '<button class="btn btn-block" id="limport" style="margin-top:12px">' + icon('plus') + 'Add exercises</button>' +
+        '<p class="tiny muted" style="margin:6px 2px 0;text-align:center">Pick from the ' + E.allExercises().length +
+          ' exercises in the library. Only what you choose is added.</p>' +
       '</div>');
     function draw() {
       var list = filterList(S.exercises, S.exFilter, S.exGroup);
@@ -950,12 +946,104 @@
         draw();
       });
     });
-    $('#lnew').addEventListener('click', function () { editExercise(null); });
+    $('#limport').addEventListener('click', function () { importSheet(); });
+    draw();
+  }
+
+  /* Add exercises: browse the whole library; tick the box to add, tap the row to
+     open its card. Closing the card lands back here, same scroll, same ticks. */
+  function importSheet(after) {
+    var sheet = openSheet('Add exercises',
+      '<div class="searchbar">' + icon('search') +
+        '<input class="input" id="iq" placeholder="Search the library" autocomplete="off"></div>' +
+      '<div class="wrapchips" id="igroups" style="margin-bottom:12px"></div>' +
+      '<div class="card" id="ilist"></div>' +
+      '<div class="import-bar"><button class="btn btn-primary btn-block" id="iadd" disabled>' +
+        'Select exercises to add</button></div>');
+    var chosen = {}, q = '', g = 'All';
+    var mine = {}; S.exercises.forEach(function (e) { mine[e.id] = 1; });
+    var pool = E.allExercises().filter(function (e) { return !mine[e.id]; });
+    function count() { return Object.keys(chosen).length; }
+    function bar() {
+      var n = count(), b = $('#iadd', sheet);
+      b.disabled = !n;
+      b.textContent = n ? 'Add ' + n + ' exercise' + (n > 1 ? 's' : '') + ' to my collection' : 'Select exercises to add';
+    }
+    function draw() {
+      var list = pool.filter(function (e) {
+        return (g === 'All' || e.group === g) &&
+          (!q || e.name.toLowerCase().indexOf(q) > -1 || e.equipment.toLowerCase().indexOf(q) > -1);
+      });
+      var more = list.length - 100;
+      list = list.slice(0, 100);
+      $('#ilist', sheet).innerHTML = (list.length ? list.map(function (e) {
+        return '<div class="row irow" data-irow="' + e.id + '" aria-pressed="' + !!chosen[e.id] + '">' +
+          '<button class="irowmain" data-open="' + e.id + '" aria-label="Open ' + esc(e.name) + '">' +
+          '<div class="thumb" data-anat="' + e.id + '"></div>' +
+          '<div class="grow"><span class="title">' + esc(e.name) + '</span>' +
+          '<span class="meta">' + esc(e.group) + ' · ' + esc(e.equipment) + '</span></div></button>' +
+          '<button class="tick" data-imp="' + e.id + '" role="checkbox" aria-checked="' + !!chosen[e.id] +
+          '" aria-label="Add ' + esc(e.name) + '"></button></div>';
+      }).join('') : '<div class="empty"><p>Nothing matches that.</p></div>') +
+        (more > 0 ? '<div class="libcount"><span>' + more + ' more — search or pick a group.</span></div>' : '');
+      hydrateAnat($('#ilist', sheet));
+      function mark(id) {
+        var row = $('#ilist', sheet).querySelector('[data-irow="' + id + '"]');
+        if (!row) return;
+        row.setAttribute('aria-pressed', chosen[id] ? 'true' : 'false');
+        row.querySelector('.tick').setAttribute('aria-checked', chosen[id] ? 'true' : 'false');
+      }
+      function toggle(id) { if (chosen[id]) delete chosen[id]; else chosen[id] = 1; mark(id); bar(); }
+      $('#ilist', sheet).querySelectorAll('[data-imp]').forEach(function (b) {
+        b.addEventListener('click', function () { toggle(+b.dataset.imp); });
+      });
+      $('#ilist', sheet).querySelectorAll('[data-open]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = +b.dataset.open, hold = sheet;
+          hold.style.visibility = 'hidden'; hold.style.pointerEvents = 'none';
+          sheetEl = null;
+          exerciseSheet(id, { preview: true, selected: function () { return !!chosen[id]; },
+            toggle: function () { toggle(id); } });
+          var card = sheetEl;
+          var mo = new MutationObserver(function () {
+            if (document.body.contains(card)) return;
+            mo.disconnect();
+            hold.style.visibility = ''; hold.style.pointerEvents = '';
+            sheetEl = hold;
+          });
+          mo.observe(document.body, { childList: true });
+        });
+      });
+    }
+    var groups = ['All'].concat(Array.from(new Set(pool.map(function (e) { return e.group; }))));
+    $('#igroups', sheet).innerHTML = groups.map(function (x) {
+      return '<button class="chip" data-g="' + esc(x) + '" aria-pressed="' + (x === 'All') + '">' + esc(x) + '</button>';
+    }).join('');
+    $('#igroups', sheet).querySelectorAll('[data-g]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        g = b.dataset.g;
+        $('#igroups', sheet).querySelectorAll('[data-g]').forEach(function (o) {
+          o.setAttribute('aria-pressed', o === b ? 'true' : 'false');
+        });
+        draw();
+      });
+    });
+    $('#iq', sheet).addEventListener('input', function (e) { q = e.target.value.toLowerCase(); draw(); });
+    $('#iadd', sheet).addEventListener('click', function () {
+      var ids = Object.keys(chosen).map(Number);
+      $('#iadd', sheet).disabled = true;
+      run(E.addToCollection(ids), function (n) {
+        toast(n + ' exercise' + (n === 1 ? '' : 's') + ' added');
+        closeSheet();
+        if (typeof after === 'function') after(); else refreshTab();
+      });
+    });
     draw();
   }
 
   /* The exercise's card: animation, body figures, how-to, your progress. */
-  function exerciseSheet(id) {
+  function exerciseSheet(id, opt) {
+    opt = opt || {};
     var e = ex(id);
     var names = function (arr) { return arr.map(function (k) { return G.MUSCLES[k] || k; }).join(', ') || '—'; };
     var sheet = openSheet(e.name,
@@ -969,8 +1057,10 @@
       '<div class="section-title"><h2>Your progress</h2><div class="rule"></div></div>' +
       '<div class="card"><div class="card-body chart-wrap" id="exc"></div>' +
       '<div id="exs" class="tiny muted" style="padding:0 16px 14px"></div></div>' +
-      (S.byId[id] ? '<div class="cardfoot"><span></span><button class="iconbtn" id="editex" aria-label="Edit exercise" title="Edit exercise">' +
-        icon('edit') + '</button></div>' : ''));
+      '<div class="cardfoot">' +
+        (opt.preview ? '<button class="btn btn-primary btn-sm" id="selpick"></button>'
+          : S.byId[id] ? '<button class="btn btn-ghost btn-sm" id="unpick">Remove from my collection</button>' : '<span></span>') +
+      '</div>');
 
     $('#bigfig', sheet).appendChild(window.Anatomy.figure('front', e.primary, e.secondary));
     $('#bigfig', sheet).appendChild(window.Anatomy.figure('back', e.primary, e.secondary));
@@ -988,7 +1078,19 @@
       d.querySelector('img').onerror = function () { d.innerHTML = ''; };
     });
 
-    if ($('#editex', sheet)) $('#editex', sheet).addEventListener('click', function () { editExercise(id); });
+    if ($('#selpick', sheet)) {
+      var sp = $('#selpick', sheet);
+      var paint = function () { sp.textContent = opt.selected() ? 'Selected ✓ (tap to undo)' : 'Add to my selection'; };
+      paint();
+      sp.addEventListener('click', function () { opt.toggle(); paint(); });
+    }
+    if ($('#unpick', sheet)) $('#unpick', sheet).addEventListener('click', function () {
+      run(E.removeFromCollection(id), function () {
+        toast('Removed from your lists. It is not deleted, and anything logged with it stays.');
+        closeSheet();
+        refreshTab();
+      });
+    });
 
     var r = E.stats(null, id), days = r.days;
     // per session day: heaviest weight and best estimated 1RM (Epley: w × (1 + reps/30))

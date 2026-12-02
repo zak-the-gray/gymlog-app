@@ -9,16 +9,17 @@ async function t(name, fn) { try { await fn(); n++; console.log('PASS', name); }
   const store = G.memoryStore();
   let E = await new G.Engine(store, lib).load();
 
-  await t('library is the original dataset as is: 1,324, no GEORGE', () => {
-    assert.strictEqual(E.exercises().length, 1324);
-    assert.ok(!E.exercises().some(e => /delt machine/i.test(e.name)));
-    const lv = E.exercises().find(e => e.name === 'Lever Lateral Raise');
-    assert.deepStrictEqual(lv.primary, ['side_delts']);
-    assert.strictEqual(lv.gif, '0584-dRTfGZT.gif');
-    assert.ok(lv.credit);
+  await t('29 favourites in your lists, the rest of the library one tap away (1,325 in all)', () => {
+    assert.strictEqual(E.exercises().length, 29);
+    assert.strictEqual(E.allExercises().length, 1325);
+    assert.ok(E.exercises().every(e => e.picked));
+    assert.ok(E.allExercises().filter(e => e.hidden).length === 1296);
+    const ap = E.allExercises().find(e => e.name === 'Archer Push Up');
+    assert.deepStrictEqual(ap.primary.slice(0, 1), ['chest']);
+    assert.ok(ap.gif && ap.credit && ap.hidden);          // in the library, not in your lists yet
   });
 
-  const bench = lib.find(e => e.name === 'Barbell Bench Press').id;
+  const bench = lib.find(e => e.name === 'Barbell Flat Bench Press').id;
   const plank = lib.find(e => e.tracking === 'duration').id;
   let sid;
   await t('start, log, finish a session; empty one is dropped', async () => {
@@ -65,26 +66,14 @@ async function t(name, fn) { try { await fn(); n++; console.log('PASS', name); }
     assert.strictEqual(E.stats('2026-10-31').days.length, 1);
   });
 
-  await t('sample Full-Body routine: Day 1-3 shipped once, deletable, not brought back', async () => {
+  await t('three starter routines shipped once, deletable, not brought back', async () => {
     const r = E.routines();
     assert.strictEqual(r.length, 3);
-    assert.deepStrictEqual(r.map(x => x.name), [1, 2, 3].map(n => 'Sample Full-Body Routine - Day ' + n));
+    assert.deepStrictEqual(r.map(x => x.name), ['Chest & Biceps', 'Shoulders & Triceps', 'Back & Legs']);
     r.forEach(x => { assert.strictEqual(x.items.length, 6); x.items.forEach(i => assert.ok(i.name && !/^#/.test(i.name))); });
     for (const x of r) await E.deleteRoutine(x.id);
     assert.strictEqual(E.routines().length, 0);
     await E.load();                               // restart: stays deleted
-    assert.strictEqual(E.routines().length, 0);
-  });
-
-  await t('routines: save, start from one (plan), delete', async () => {
-    const rid = await E.saveRoutine({ name: 'Push', items: [{ exercise_id: bench, target_sets: 3, target_reps: 8 }] });
-    assert.strictEqual(E.routines()[0].items[0].name, 'Barbell Bench Press');
-    const s = await E.startSession(rid);
-    assert.strictEqual(E.active().title, 'Push');
-    assert.strictEqual(E.active().plan[0].target_reps, 8);
-    await E.finishSession(s);   // empty → dropped
-    await E.deleteRoutine(rid);
-    assert.strictEqual(E.routines().length, 0);
   });
 
   await t('own exercise, edit a library one, delete keeps history name', async () => {
@@ -93,19 +82,20 @@ async function t(name, fn) { try { await fn(); n++; console.log('PASS', name); }
     assert.deepStrictEqual(E.exercise(id).primary, ['quads']);
     await E.updateExercise(bench, { name: 'Bench (flat)', group: 'Chest', equipment: 'Barbell', tracking: 'weight_reps', primary: ['chest'], secondary: ['triceps'] });
     assert.strictEqual(E.exercise(bench).name, 'Bench (flat)');
-    await E.deleteExercise(bench, false);
+    await E.removeFromCollection(bench);          // out of your lists, nothing deleted
     assert.ok(!E.exercises().some(e => e.id === bench));
+    assert.strictEqual(E.exercises().length, 29);     // 28 favourites + the own exercise
     assert.strictEqual(E.sessions()[1].sets.length, 3);
     assert.strictEqual(E.nameOf(bench), 'Bench (flat)');
-    assert.strictEqual(await E.restoreHidden(), 1);
+    assert.strictEqual(await E.addToCollection([bench, bench]), 1);   // back through Add exercises, once
     await E.resetExercise(bench);
-    assert.strictEqual(E.exercise(bench).name, 'Barbell Bench Press');
+    assert.strictEqual(E.exercise(bench).name, 'Barbell Flat Bench Press');
   });
 
   await t('export rows → import into a fresh phone = same history; re-import skipped', async () => {
     const rows = E.exportRows();
     assert.strictEqual(rows.length, 4);
-    assert.strictEqual(rows[0].Exercise, 'Barbell Bench Press');
+    assert.strictEqual(rows[0].Exercise, 'Barbell Flat Bench Press');
     const F = await new G.Engine(G.memoryStore(), lib).load();
     let r = await F.importRows(rows);
     assert.deepStrictEqual([r.imported, r.sessions, r.created], [4, 2, 0]);

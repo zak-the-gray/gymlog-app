@@ -13,13 +13,15 @@ on the phone or send it to your own Google Drive, email or any other app.
 - **Routine cards:** two per row, each with a small body figure coloured from the routine's
   exercises, the name and the exercise count. The pencil edits a routine; a new routine takes
   a few taps. The picker remembers the muscle group you used last and refuses duplicates.
-  Three sample routines ship with the app. Edit or delete them freely; they never come back.
+  Three starter routines ship with the app (Chest & Biceps, Shoulders & Triceps, Back & Legs).
+  Edit or delete them freely; they never come back.
 - **Progress:** volume, reps or sets per session; a front and back body heat map of what you
   trained; per-exercise ranking by volume, heaviest or estimated 1RM; every earlier session under
   "Previous sessions" on the Train screen.
-- **Exercises:** the full 1,324-exercise library with muscles worked and how-to steps. Add your
-  own exercises (with your own photo), edit any, hide any. Hidden exercises can be brought back,
-  and past sessions still show them.
+- **Exercises:** your collection starts with 29 favourites. *Add exercises* opens the full
+  library (1,325 exercises with muscles worked and how-to steps): tick the ones you want, tap a
+  row to read its card first, then add them all at once. *Remove from my collection* only hides
+  an exercise; nothing is deleted and past sessions still show it.
 - **Your data, your choice:** export every set to an Excel file (Sets, Sessions and Exercises
   sheets). *Save Excel to this phone* writes to Documents/Gymlog. *Share Excel* opens Android's
   share menu (Google Drive, Gmail, WhatsApp and so on). Import takes a Gymlog Excel file, a
@@ -32,16 +34,16 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 | | |
 |---|---|
-| Exercises | 1,324 built in, plus your own |
+| Exercises | 29 favourites + 1,296 more in the library (1,325) |
 | App size | about 5 MB (without pictures) |
 | Android | 7.0 and up (API 24), built for Android 16 (API 36) |
 | Built with | Capacitor 8, plain HTML/CSS/JS, no build step; ExcelJS (MIT) for Excel |
-| Tests | 11 engine tests (`npm test`) covering sessions, stats, routines and import/export round-trips |
+| Tests | 10 engine tests (`npm test`) covering sessions, stats, routines and import/export round-trips |
 | Network | none: no server, no accounts |
 
 ## Install
 
-1. Download `gymlog-local-1.0.0.apk` from the [Releases](../../releases) page, or from the latest
+1. Download `gymlog-local-1.0.1.apk` from the [Releases](../../releases) page, or from the latest
    *build* run under Actions (artifact `gymlog-local-apk`).
 2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
    Android asks.
