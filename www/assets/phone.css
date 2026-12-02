@@ -1,0 +1,65 @@
+/* Phone-app additions to the web app's design. */
+
+/* Edge-to-edge on Android 15+: keep the header clear of the status bar. */
+.topbar { padding-top: calc(18px + env(safe-area-inset-top, 0px)); }
+.sheet { max-height: calc(100% - env(safe-area-inset-top, 0px) - 16px); }
+
+/* No text selection or callouts on long-press, like a native app. */
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select { -webkit-user-select: text; user-select: text; }
+
+.btn svg { margin-right: 6px; }
+.thumb img { width: 100%; height: 100%; object-fit: contain; display: block; }
+
+/* A grid column won't shrink below its input's natural width unless told,
+   which pushed the stepper's "+" off narrow screens. */
+.log-grid { grid-template-columns: minmax(0, 1fr); }
+.field, .stepper { min-width: 0; max-width: 100%; }
+.stepper input { width: 0; }
+
+/* records beside "Last time" while logging */
+.lasthead { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+.lasthead > .tiny { flex: 1; min-width: 0; }
+.recchips.side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+.recchip { font-size: 11px; line-height: 1.3; color: var(--steel); background: var(--card-2);
+  border: 1px solid var(--hair); border-radius: 20px; padding: 2px 9px; white-space: nowrap; }
+.recchip .k { color: var(--steel-2); }
+.recchip .num { color: var(--chalk-2); font-weight: 600; }
+.recchip .d { color: var(--steel-2); }
+
+/* Volume by exercise: slim card per exercise */
+.exbar { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  background: var(--card); border: 1px solid var(--hair); border-radius: var(--r);
+  padding: 7px 10px 7px 7px; margin-bottom: 6px; color: inherit; }
+.exbar:active { background: var(--card-2); }
+.exbar[disabled] { opacity: .75; }
+.thumb.sm { width: 34px; height: 40px; flex: 0 0 34px; padding: 1px; border-radius: 6px; background: var(--card-2); }
+.exbar-mid { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; }
+.exbar-name { font-size: 13px; color: var(--chalk); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exbar-track { height: 5px; border-radius: 3px; background: var(--card-2); overflow: hidden; }
+.exbar-track i { display: block; height: 100%; background: var(--flame); opacity: .85; border-radius: 3px; }
+.exbar-val { font-size: 12px; color: var(--steel); white-space: nowrap; }
+.exbar-chev { color: var(--steel-2); font-size: 18px; line-height: 1; margin-left: -2px; }
+.seg button[aria-pressed="true"] { font-weight: 600; }
+/* exercise card: three stat tiles, edit as an icon at the bottom */
+.stiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 6px; margin: 10px 12px 0; }
+.stile { background: var(--card-2); border: 1px solid var(--hair); border-radius: 8px; padding: 7px 8px;
+  display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.stile-k { display: flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 600; white-space: nowrap; overflow: hidden; }
+.stile-k svg { width: 13px; height: 13px; flex: 0 0 auto; }
+.stile-v { font-size: 15px; font-weight: 600; color: var(--chalk); white-space: nowrap; }
+.stile-d { font-size: 10.5px; color: var(--steel-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cardfoot { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; }
+.iconbtn { width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hair-2); background: var(--card);
+  color: var(--chalk-2); display: flex; align-items: center; justify-content: center; }
+.iconbtn svg { width: 17px; height: 17px; }
+.iconbtn:active { background: var(--card-2); }
+
+/* logging: the two records as mini tiles, side by side at top right */
+.recchips, .recchips.side { flex-direction: row; align-items: stretch; gap: 6px; }
+.minitile { display: flex; flex-direction: column; gap: 1px; min-width: 76px;
+  background: var(--card-2); border: 1px solid var(--hair); border-radius: 8px; padding: 5px 8px; }
+.mt-k { display: flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 600; white-space: nowrap; }
+.mt-k svg { width: 12px; height: 12px; flex: 0 0 auto; }
+.mt-v { font-size: 13.5px; font-weight: 600; color: var(--chalk); white-space: nowrap; }
+.mt-d { font-size: 10px; color: var(--steel-2); white-space: nowrap; }

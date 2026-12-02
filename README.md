@@ -1,0 +1,97 @@
+# Gymlog Local
+
+A simple, private workout log for Android. **No account, no sign-in, no server, no internet.**
+Everything you log lives on your phone; when you want a copy, export it to Excel and keep it
+on the phone or send it to your own Google Drive, email or any other app.
+
+![Routine cards on the Train screen](docs/train.png)
+
+## Features
+
+- **Train:** start a session from a routine or an empty one. Each exercise starts from last
+  time's numbers, with a "Last time" line, and the Heaviest and Est. 1RM badges update as you log.
+- **Routine cards:** two per row, each with a small body figure coloured from the routine's
+  exercises, the name and the exercise count. The pencil edits a routine; a new routine takes
+  a few taps. The picker remembers the muscle group you used last and refuses duplicates.
+  Three sample routines ship with the app. Edit or delete them freely; they never come back.
+- **Progress:** volume, reps or sets per session; a front and back body heat map of what you
+  trained; per-exercise ranking by volume, heaviest or estimated 1RM; every earlier session under
+  "Previous sessions" on the Train screen.
+- **Exercises:** the full 1,324-exercise library with muscles worked and how-to steps. Add your
+  own exercises (with your own photo), edit any, hide any. Hidden exercises can be brought back,
+  and past sessions still show them.
+- **Your data, your choice:** export every set to an Excel file (Sets, Sessions and Exercises
+  sheets). *Save Excel to this phone* writes to Documents/Gymlog. *Share Excel* opens Android's
+  share menu (Google Drive, Gmail, WhatsApp and so on). Import takes a Gymlog Excel file, a
+  Gymlog web CSV or a GymRun log, and days already on the phone are skipped.
+- **Private by design:** no analytics, no ads, no tracking. The app's Content-Security-Policy only
+  allows its own files, so the web view cannot contact any server. Uninstalling deletes the data,
+  so export first. Details in [privacy.html](privacy.html).
+
+## At a glance
+
+| | |
+|---|---|
+| Exercises | 1,324 built in, plus your own |
+| App size | about 5 MB (without pictures) |
+| Android | 7.0 and up (API 24), built for Android 16 (API 36) |
+| Built with | Capacitor 8, plain HTML/CSS/JS, no build step; ExcelJS (MIT) for Excel |
+| Tests | 11 engine tests (`npm test`) covering sessions, stats, routines and import/export round-trips |
+| Network | none: no server, no accounts |
+
+## Install
+
+1. Download `gymlog-local-1.0.0.apk` from the [Releases](../../releases) page, or from the latest
+   *build* run under Actions (artifact `gymlog-local-apk`).
+2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
+   Android asks.
+3. Open **Gymlog Local**. There is nothing to set up.
+
+The APK is signed with the standard Android debug key, which is fine for installing on your own
+phone. It is not a Google Play build, and updating requires installing a build signed with the
+same key.
+
+## Exercise pictures
+
+The exercise pictures and animations in the original dataset are © [Gym visual](https://gymvisual.com/)
+and are **not included in this repository or in the APK**. Without them every exercise shows its
+body figure instead, and the app works the same. If you have the right to use them, copy the
+dataset's `images/*.jpg` and `videos/*.gif` into `www/media/` and rebuild:
+
+```
+npm install
+npm run media -- /path/to/exercises-dataset-main
+```
+
+See `www/data/MEDIA-NOTICE.md` for the licence terms. The exercise data (names, muscles, steps)
+is MIT-licensed; its notice is in `www/data/DATASET-LICENSE.txt`.
+
+## Build from source
+
+You need Node.js 22 and, for the APK, Android Studio (or JDK 21 and the Android SDK).
+
+```
+npm install
+npm test
+npm run sync                   # copies www/ into the Android project
+cd android && ./gradlew assembleDebug
+```
+
+The APK lands in `android/app/build/outputs/apk/debug/`. Or open the `android` folder in
+Android Studio and press Run. GitHub Actions does the same on every push.
+
+To try the screens without a phone: `cd www && python3 -m http.server`, then open
+http://localhost:8000. In a browser the data goes to the browser's storage.
+
+## Where things are
+
+```
+www/assets/app.js       screens
+www/assets/engine.js    the database and every calculation (tested)
+www/data/exercises.json the exercise library
+android/                the Android project
+scripts/add-media.js    optional: copy the dataset pictures in
+tests/engine.test.js    npm test
+```
+
+Data is one JSON document in the app's private storage, written atomically (temp file, then rename).
