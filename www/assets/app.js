@@ -268,6 +268,26 @@
     run(E.startSession(routineId), function () { go('train'); });
   }
 
+  /* After a free session: offer to keep it as a routine. "Not now" changes nothing. */
+  function saveAsRoutineSheet(sid, title) {
+    var sheet = openSheet('Save as a routine?',
+      '<p class="muted" style="margin:0 0 12px">Keep these exercises, with your sets and last weights as targets, to start the same workout again in one tap.</p>' +
+      '<input class="input" id="rname" maxlength="40" placeholder="Routine name" value="' + esc(title || '') + '">' +
+      '<div class="stack" style="margin-top:14px">' +
+        '<button class="btn btn-block btn-primary" id="rsave">Save routine</button>' +
+        '<button class="btn btn-block btn-ghost" id="rno">No thanks</button></div>');
+    $('#rno', sheet).addEventListener('click', closeSheet);
+    $('#rsave', sheet).addEventListener('click', function () {
+      var name = $('#rname', sheet).value.trim();
+      if (!name) return toast('Give the routine a name.');
+      run(E.routineFromSession(sid, name), function () {
+        closeSheet();
+        toast('Saved as a routine');
+        refreshTab();
+      });
+    });
+  }
+
   function trainActive() {
     var s = S.active;
     var order = [], groups = {};
@@ -300,9 +320,11 @@
     $('#addex').addEventListener('click', function () { pickExercise(); });
     $('#finish').addEventListener('click', function () {
       if (!s.set_count && !confirm('Nothing was logged. An empty session is not kept. Finish anyway?')) return;
+      var free = !s.routine_id;
       run(E.finishSession(s.id), function (kept) {
         toast(kept ? 'Session saved' : 'Nothing logged — session dropped');
-        go(kept ? 'progress' : 'train');
+        if (kept && free) { go('progress'); saveAsRoutineSheet(s.id, s.title); }
+        else go(kept ? 'progress' : 'train');
       });
     });
     $('#scrap').addEventListener('click', function () {
@@ -706,7 +728,7 @@
         '<button class="btn btn-block" id="xshare">' + icon('share') + 'Share Excel (Drive, email…)</button>' +
         '<button class="btn btn-block btn-ghost" id="impbtn">Import a training log</button>' +
         '<input type="file" id="impfile" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>' +
-        '<p class="tiny muted" id="impnote" style="margin:0">Takes a Gymlog Excel export, a Gymlog web CSV or a GymRun log. ' +
+        '<p class="tiny muted" id="impnote" style="margin:0">Takes a Gym Log Excel export, a Gymlog web CSV or a GymRun log. ' +
           'Days already on this phone are skipped.</p>' +
       '</div></div>' +
       '<div class="section-title"><h2>Settings</h2><div class="rule"></div></div>' +
@@ -717,8 +739,8 @@
           [['sets', 'Working sets'], ['volume', 'Weight × reps']].map(function (h) { return '<button data-h="' + h[0] + '" aria-pressed="' + (st.heat === h[0]) + '">' + h[1] + '</button>'; }).join('') + '</div></div>' +
         '<button class="btn btn-sm btn-ghost btn-block" id="wipe" style="color:var(--flame)">Delete all my data</button>' +
       '</div></div>' +
-      '<p class="tiny muted" style="margin:16px 2px 0;line-height:1.5">Gymlog Local · everything stays on this phone, no account. ' +
-        'Exercise data: exercises-dataset © Hasan Emir Yıldırım, MIT licence.</p>';
+      '<p class="tiny muted" style="margin:16px 2px 0;line-height:1.5">Gym Log · everything stays on this phone, no account. ' +
+        'Exercise data: exercises-dataset © Hasan Emir Yıldırım, MIT licence. Exercise pictures © Gym visual — https://gymvisual.com/ (private use).</p>';
   }
 
   function wireBackup() {
@@ -747,7 +769,7 @@
   /* A real .xlsx with three sheets: every set, every session, a summary per exercise. */
   function buildWorkbook() {
     var wb = new window.ExcelJS.Workbook();
-    wb.creator = 'Gymlog';
+    wb.creator = 'Gym Log';
     wb.created = new Date();
     var head = { font: { bold: true, color: { argb: 'FFFFFFFF' } }, fill: { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFD93B22' } } };
     function sheet(name, cols, rows) {
@@ -831,7 +853,7 @@
         // Browser: download, or the browser's own share sheet.
         var file = new File([buf], name, { type: MIME });
         if (mode === 'share' && navigator.canShare && navigator.canShare({ files: [file] }))
-          return navigator.share({ files: [file], title: 'Gymlog export' });
+          return navigator.share({ files: [file], title: 'Gym Log export' });
         var a = document.createElement('a');
         a.href = URL.createObjectURL(file); a.download = name;
         document.body.appendChild(a); a.click(); a.remove();
@@ -846,7 +868,7 @@
       }
       // Share: Drive, Gmail and any email app, WhatsApp… whatever the phone offers.
       return FS.writeFile({ path: name, data: data, directory: 'CACHE' }).then(function (w) {
-        return SHARE.share({ title: 'Gymlog export', text: 'My Gymlog training log (Excel).', files: [w.uri], dialogTitle: 'Send the Excel file to…' });
+        return SHARE.share({ title: 'Gym Log export', text: 'My Gym Log training log (Excel).', files: [w.uri], dialogTitle: 'Send the Excel file to…' });
       });
     }).catch(function (e) {
       if (e && /cancel/i.test(String(e.message || e))) return;
@@ -1406,7 +1428,7 @@
       refresh();
       shell();
     }).catch(function (e) {
-      app.innerHTML = '<div class="gate"><h1>Gymlog</h1><div class="notice">Could not start: ' + esc(e.message || e) + '</div></div>';
+      app.innerHTML = '<div class="gate"><h1>Gym Log</h1><div class="notice">Could not start: ' + esc(e.message || e) + '</div></div>';
     });
 
     // Android back button: close what's open, then go back to Train, then leave.

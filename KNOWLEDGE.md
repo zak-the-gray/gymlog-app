@@ -1,4 +1,4 @@
-# Gymlog Local (Capacitor) — what to know
+# Gym Log (Capacitor) — what to know
 
 Standalone offline edition (appId `com.gkassar.gymlog.local`, version 1.0.0, 2 Dec 2026), brought up to the web app's beta1.11.22f screens: routine cards on Train (the Routines tab is gone), previous sessions folded on Train, the picker remembers its group, routines refuse duplicate exercises. Published without the Gym visual pictures. The notes below date from the first Android build.
 

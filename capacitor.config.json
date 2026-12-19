@@ -1,6 +1,6 @@
 {
-  "appId": "com.gkassar.gymlog.local",
-  "appName": "Gymlog Local",
+  "appId": "com.gkassar.gymlog.se",
+  "appName": "Gym Log",
   "webDir": "www",
   "android": {
     "allowMixedContent": false,

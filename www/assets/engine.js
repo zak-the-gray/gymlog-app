@@ -492,6 +492,27 @@
     return this.save().then(function () { return true; });
   };
 
+  /* Turn a finished session into a routine: its exercises in the order you did
+     them, with the number of sets and the last set's reps and weight as targets. */
+  Engine.prototype.routineFromSession = function (sid, name) {
+    sid = +sid;
+    var order = [], by = {};
+    this.db.sets.filter(function (x) { return x.session_id === sid; })
+      .sort(function (a, b) { return a.id - b.id; })
+      .forEach(function (x) {
+        if (!by[x.exercise_id]) { by[x.exercise_id] = []; order.push(x.exercise_id); }
+        by[x.exercise_id].push(x);
+      });
+    if (!order.length) return Promise.reject(new Error('Nothing logged in that session.'));
+    return this.saveRoutine({
+      name: name,
+      items: order.map(function (eid) {
+        var l = by[eid][by[eid].length - 1];
+        return { exercise_id: eid, target_sets: by[eid].length, target_reps: l.reps || null, target_weight: l.weight };
+      })
+    });
+  };
+
   Engine.prototype.deleteSession = function (sid) {
     sid = +sid;
     this.db.sets = this.db.sets.filter(function (x) { return x.session_id !== sid; });

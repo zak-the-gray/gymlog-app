@@ -37,6 +37,22 @@ async function t(name, fn) { try { await fn(); n++; console.log('PASS', name); }
     assert.strictEqual(E.sessions().length, 1);
   });
 
+  await t('a finished free session can be saved as a routine', async () => {
+    const before = E.routines().length;
+    const sid2 = await E.startSession(null, '2026-11-02T10:00:00');
+    await E.addSet(sid2, bench, { weight: 60, reps: 8 }, '2026-11-02T10:01:00');
+    await E.addSet(sid2, bench, { weight: 65, reps: 6 }, '2026-11-02T10:05:00');
+    await E.finishSession(sid2, '2026-11-02T10:30:00');
+    const rid = await E.routineFromSession(sid2, 'My push day');
+    const r = E.routines().find(x => x.id === rid);
+    assert.strictEqual(E.routines().length, before + 1);
+    assert.strictEqual(r.items.length, 1);
+    assert.strictEqual(r.items[0].target_sets, 2);
+    assert.strictEqual(r.items[0].target_weight, 65);
+    await E.deleteRoutine(rid);
+    await E.deleteSession(sid2);
+  });
+
   await t('last time = the previous session, set by set', async () => {
     const s2 = await E.startSession(null, '2026-10-31T18:00:00');
     const last = E.last(bench, s2);

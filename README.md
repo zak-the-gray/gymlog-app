@@ -1,4 +1,9 @@
-# Gymlog Local
+# Gym Log — 1.0.3-SE
+
+> **Gym Log 1.0.3-SE (Special Edition) — private repository.**
+> This copy includes the exercise pictures and animations and is kept **strictly for personal
+> safeguard and later use**. It is not for distribution: the pictures are licensed for private
+> use only. Do not make this repository or the APK public.
 
 A simple, private workout log for Android. **No account, no sign-in, no server, no internet.**
 Everything you log lives on your phone; when you want a copy, export it to Excel and keep it
@@ -43,11 +48,11 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 ## Install
 
-1. Download `gymlog-local-1.0.2.apk` from the [Releases](../../releases) page, or from the latest
-   *build* run under Actions (artifact `gymlog-local-apk`).
+1. Download `gymlog-se-1.0.2.apk` from the [Releases](../../releases) page, or from the latest
+   *build* run under Actions (artifact `gymlog-se-apk`).
 2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
    Android asks.
-3. Open **Gymlog Local**. There is nothing to set up.
+3. Open **Gym Log**. There is nothing to set up.
 
 The APK is signed with the standard Android debug key, which is fine for installing on your own
 phone. It is not a Google Play build, and updating requires installing a build signed with the
@@ -97,3 +102,17 @@ tests/engine.test.js    npm test
 ```
 
 Data is one JSON document in the app's private storage, written atomically (temp file, then rename).
+
+## Special Edition (SE)
+
+- Exercise pictures and animations are built in (`www/media`, 2,704 files, about 140 MB).
+- After a free session ends, the app offers to save it as a routine (No thanks keeps today's behaviour).
+- Application ID `com.gkassar.gymlog.se`, version 1.0.3-SE (versionCode 5).
+- Build: `npm ci && npm test && npx cap sync android && cd android && ./gradlew assembleDebug`.
+
+## Credits
+
+- **George Kassar** (`zak-the-gray`): owner, product direction and testing.
+- **Claude** (Anthropic): code, build and documentation, written in collaboration with George.
+- **Exercise pictures and animations:** © Gym visual — https://gymvisual.com/ (private use only).
+- **Exercise data:** exercises-dataset © Hasan Emir Yıldırım (https://github.com/hasaneyldrm/exercises-dataset), MIT licence.
