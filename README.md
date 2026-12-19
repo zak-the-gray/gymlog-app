@@ -39,17 +39,19 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 | | |
 |---|---|
-| Exercises | 29 favourites + 1,296 more in the library (1,325) |
-| App size | about 5 MB (without pictures) |
+| Version | **Gym Log 1.0.4-SE** (Special Edition), versionCode 6 |
+| Application ID | `com.gkassar.gymlog.se` |
+| Exercises | 29 favourites + 1,296 more in the library (1,325), with pictures and animations |
+| App size | about 143 MB (pictures and animations built in) |
 | Android | 7.0 and up (API 24), built for Android 16 (API 36) |
 | Built with | Capacitor 8, plain HTML/CSS/JS, no build step; ExcelJS (MIT) for Excel |
-| Tests | 10 engine tests (`npm test`) covering sessions, stats, routines and import/export round-trips |
+| Tests | 11 engine tests (`npm test`) covering sessions, stats, routines and import/export round-trips |
 | Network | none: no server, no accounts |
 
 ## Install
 
-1. Download `gymlog-se-1.0.2.apk` from the [Releases](../../releases) page, or from the latest
-   *build* run under Actions (artifact `gymlog-se-apk`).
+1. Download `Gym-Log-1.0.4-SE.apk` (from the [Releases](../../releases) page if one is attached,
+   or build it yourself below, or from a *build* run under Actions, artifact `gymlog-se-apk`).
 2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
    Android asks.
 3. Open **Gym Log**. There is nothing to set up.
@@ -60,25 +62,18 @@ same key.
 
 ## Exercise pictures
 
-The exercise pictures and animations in the original dataset are © [Gym visual](https://gymvisual.com/)
-and are **not included in this repository or in the APK**. Without them every exercise shows its
-body figure instead, and the app works the same. If you have the right to use them, copy the
-dataset's `images/*.jpg` and `videos/*.gif` into `www/media/` and rebuild:
-
-```
-npm install
-npm run media -- /path/to/exercises-dataset-main
-```
-
-See `www/data/MEDIA-NOTICE.md` for the licence terms. The exercise data (names, muscles, steps)
-is MIT-licensed; its notice is in `www/data/DATASET-LICENSE.txt`.
+The pictures and animations (`www/media`, 2,649 files, about 137 MB) are © [Gym visual](https://gymvisual.com/),
+licensed for **private use only**, which is why this repository is private and must stay private.
+The 28 favourites with a twin in the library use that twin's picture. "Stretch and Relax" has none and
+shows its body figure. The exercise data (names, muscles, steps) is MIT-licensed; its notice is in
+`www/data/DATASET-LICENSE.txt`. See `www/data/MEDIA-NOTICE.md` for the picture terms.
 
 ## Build from source
 
 You need Node.js 22 and, for the APK, Android Studio (or JDK 21 and the Android SDK).
 
 ```
-npm install
+npm ci
 npm test
 npm run sync                   # copies www/ into the Android project
 cd android && ./gradlew assembleDebug
@@ -97,19 +92,19 @@ www/assets/app.js       screens
 www/assets/engine.js    the database and every calculation (tested)
 www/data/exercises.json the exercise library
 android/                the Android project
-scripts/add-media.js    optional: copy the dataset pictures in
+www/media/             exercise pictures and animations
+scripts/add-media.js    copies missing dataset pictures into www/media
 tests/engine.test.js    npm test
 ```
 
 Data is one JSON document in the app's private storage, written atomically (temp file, then rename).
 
-## Special Edition (SE)
+## What is in 1.0.4-SE
 
-- Exercise pictures and animations are built in (`www/media`, 2,649 files, about 137 MB).
-- Favourites use the matching library pictures (the same ones the web app shows).
-- After a free session ends, the app offers to save it as a routine (No thanks keeps today's behaviour).
-- Application ID `com.gkassar.gymlog.se`, version 1.0.4-SE (versionCode 6).
-- Build: `npm ci && npm test && npx cap sync android && cd android && ./gradlew assembleDebug`.
+- Exercise pictures and animations built in; favourites use the matching library pictures.
+- After a free session ends, the app offers to save it as a routine ("No thanks" changes nothing).
+- Collection mode: 29 favourites, "Add exercises" from the full library, three starter routines.
+- No accounts, no sync, no admin: data stays on the phone, exported to Excel when you choose.
 
 ## Credits
 
