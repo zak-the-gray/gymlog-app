@@ -9,7 +9,7 @@ A simple, private workout log for Android. **No account, no sign-in, no server, 
 Everything you log lives on your phone; when you want a copy, export it to Excel and keep it
 on the phone or send it to your own Google Drive, email or any other app.
 
-![Routine cards on the Train screen](docs/train.png)
+![Gym Log 1.0.4-SE: Progress, Train, Exercises and an exercise card](docs/screens.png)
 
 ## Features
 
