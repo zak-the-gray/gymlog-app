@@ -1,6 +1,6 @@
-# Gym Log — 1.0.3-SE
+# Gym Log — 1.0.4-SE
 
-> **Gym Log 1.0.3-SE (Special Edition) — private repository.**
+> **Gym Log 1.0.4-SE (Special Edition) — private repository.**
 > This copy includes the exercise pictures and animations and is kept **strictly for personal
 > safeguard and later use**. It is not for distribution: the pictures are licensed for private
 > use only. Do not make this repository or the APK public.
@@ -105,9 +105,10 @@ Data is one JSON document in the app's private storage, written atomically (temp
 
 ## Special Edition (SE)
 
-- Exercise pictures and animations are built in (`www/media`, 2,704 files, about 140 MB).
+- Exercise pictures and animations are built in (`www/media`, 2,649 files, about 137 MB).
+- Favourites use the matching library pictures (the same ones the web app shows).
 - After a free session ends, the app offers to save it as a routine (No thanks keeps today's behaviour).
-- Application ID `com.gkassar.gymlog.se`, version 1.0.3-SE (versionCode 5).
+- Application ID `com.gkassar.gymlog.se`, version 1.0.4-SE (versionCode 6).
 - Build: `npm ci && npm test && npx cap sync android && cd android && ./gradlew assembleDebug`.
 
 ## Credits
