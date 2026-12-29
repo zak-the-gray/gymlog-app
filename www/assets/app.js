@@ -350,16 +350,16 @@
     var e = ex(eid);
     var plan = (S.active.plan || []).find(function (p) { return p.exercise_id === eid; });
     var target = plan && plan.target_sets ? plan.target_sets + '×' + (plan.target_reps || '–') : null;
-    return '<div class="card" style="margin-top:12px">' +
-      '<div class="card-head card-head-tap" data-info="' + eid + '" role="button" tabindex="0" aria-label="Show ' + esc(e.name) + '">' +
+    return '<div class="card exsplit" style="margin-top:12px">' +
+      '<div class="exs-main card-head-tap" data-info="' + eid + '" role="button" tabindex="0" aria-label="Show ' + esc(e.name) + '">' +
         '<div class="thumb" data-anat="' + eid + '"></div>' +
-        '<div style="flex:1;min-width:0"><h3>' + esc(e.name) + '</h3>' +
+        '<div class="exs-name"><h3>' + esc(e.name) + '</h3>' +
           '<span class="meta muted tiny">' + esc(e.group) + ' · ' + esc(e.equipment) +
           (target ? ' · target ' + target : '') + '</span></div>' +
       '</div>' +
-      sets.map(function (x, i) { return setLine(x, i, true); }).join('') +
-      '<div style="padding:12px 16px;border-top:1px solid var(--hair)">' +
+      '<div class="exs-side">' +
         '<button class="btn btn-sm btn-block" data-log="' + eid + '">' + icon('plus') + 'Log set ' + (sets.length + 1) + '</button>' +
+        (sets.length ? '<div class="exs-sets">' + sets.map(function (x, i) { return setLine(x, i, true); }).join('') + '</div>' : '') +
       '</div></div>';
   }
 
