@@ -376,7 +376,8 @@
     var d = describeSet(x);
     return '<div class="setline"><span class="no">' + (i + 1) + '</span>' +
       '<span class="fig">' + esc(d.fig) + '</span><span class="vol">' + d.vol + '</span>' +
-      (removable ? '<button class="x" data-del-set="' + x.id + '" aria-label="Remove set">×</button>' : '') +
+      (removable ? '<button class="x" data-del-set="' + x.id + '" aria-label="Remove set" title="Remove set">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M7.5 12h9"/></svg></button>' : '') +
       '</div>';
   }
 
