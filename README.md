@@ -35,6 +35,20 @@ on the phone or send it to your own Google Drive, email or any other app.
   allows its own files, so the web view cannot contact any server. Uninstalling deletes the data,
   so export first. Details in [privacy.html](privacy.html).
 
+## Download
+
+**Latest: Gym Log 1.0.7-SE** (Android 7.0 and up, about 143 MB)
+
+1. Open the repository's **[Releases](../../releases/latest)** page and download `Gym-Log-1.0.7-SE.apk`.
+2. No release yet? Open **[Actions](../../actions/workflows/build.yml)**, pick the latest green *build* run and
+   download the `gymlog-se-apk` artifact (a zip containing the APK).
+3. Open the APK on your phone and allow "install unknown apps" if Android asks. Nothing to set up afterwards.
+
+This repository is private, so you must be signed in to GitHub to download. The APK is for personal safeguard and later use only.
+
+> APKs built by GitHub Actions are signed with a different debug key than the one built on the author's machine, so Android
+> will not install one over the other. Export your data to Excel first, uninstall, then install.
+
 ## At a glance
 
 | | |
