@@ -1,6 +1,6 @@
-# Gym Log — 1.0.6-SE
+# Gym Log — 1.0.7-SE
 
-> **Gym Log 1.0.6-SE (Special Edition) — private repository.**
+> **Gym Log 1.0.7-SE (Special Edition) — private repository.**
 > This copy includes the exercise pictures and animations and is kept **strictly for personal
 > safeguard and later use**. It is not for distribution: the pictures are licensed for private
 > use only. Do not make this repository or the APK public.
@@ -9,7 +9,7 @@ A simple, private workout log for Android. **No account, no sign-in, no server, 
 Everything you log lives on your phone; when you want a copy, export it to Excel and keep it
 on the phone or send it to your own Google Drive, email or any other app.
 
-![Gym Log 1.0.6-SE: Progress, Train, Exercises and an exercise card](docs/screens.png)
+![Gym Log 1.0.7-SE: Progress, Train, Exercises and an exercise card](docs/screens.png)
 
 ## Features
 
@@ -39,7 +39,7 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 | | |
 |---|---|
-| Version | **Gym Log 1.0.6-SE** (Special Edition), versionCode 8 |
+| Version | **Gym Log 1.0.7-SE** (Special Edition), versionCode 9 |
 | Application ID | `com.gkassar.gymlog.se` |
 | Exercises | 29 favourites + 1,296 more in the library (1,325), with pictures and animations |
 | App size | about 143 MB (pictures and animations built in) |
@@ -50,7 +50,7 @@ on the phone or send it to your own Google Drive, email or any other app.
 
 ## Install
 
-1. Download `Gym-Log-1.0.6-SE.apk` (from the [Releases](../../releases) page if one is attached,
+1. Download `Gym-Log-1.0.7-SE.apk` (from the [Releases](../../releases) page if one is attached,
    or build it yourself below, or from a *build* run under Actions, artifact `gymlog-se-apk`).
 2. Open it on your phone and allow "install unknown apps" for your browser or file manager when
    Android asks.
@@ -99,7 +99,7 @@ tests/engine.test.js    npm test
 
 Data is one JSON document in the app's private storage, written atomically (temp file, then rename).
 
-## What is in 1.0.6-SE
+## What is in 1.0.7-SE
 
 - Exercise pictures and animations built in; favourites use the matching library pictures.
 - Training screen: three columns per exercise (picture | name | Log set button with the logged sets under it, each with a red minus to remove it).
