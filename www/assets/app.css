@@ -629,10 +629,10 @@ textarea.input { resize: vertical; min-height: 74px; }
 
 /* Training: three columns per exercise (picture | name | Log set + the sets logged) */
 .exsplit { display: flex; align-items: stretch; }
-.exsplit .exs-main { box-sizing: border-box; display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; padding: 12px 8px 12px 10px; }
+.exsplit .exs-main { box-sizing: border-box; display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; padding: 12px 8px 12px 6px; }
 .exsplit .exs-name { flex: 1; min-width: 0; }
-.exsplit h3 { font-size: 15px; line-height: 1.25; white-space: normal; overflow: visible; margin: 0 0 4px; }
-.exsplit .meta { display: block; line-height: 1.35; }
+.exsplit h3 { font-size: 14px; line-height: 1.25; white-space: normal; overflow: visible; margin: 0 0 4px; }
+.exsplit .meta { display: block; line-height: 1.35; font-size: 12.5px; }
 .exsplit .exs-side { box-sizing: border-box; flex: 0 0 150px; width: 150px; padding: 10px 10px 10px 10px; border-left: 1px solid var(--hair);
   display: flex; flex-direction: column; gap: 6px; justify-content: flex-start; }
 .exsplit .exs-sets { display: flex; flex-direction: column; }
@@ -642,4 +642,4 @@ textarea.input { resize: vertical; min-height: 74px; }
 .exsplit .setline .vol { display: none; }
 .exsplit .setline .x { padding: 7px 2px 7px 6px; margin: -4px 0; }
 .exsplit .setline .x svg { width: 17px; height: 17px; }
-.exsplit .thumb { width: 76px; height: 96px; flex: 0 0 76px; }
+.exsplit .thumb { width: 92px; height: 114px; flex: 0 0 92px; }

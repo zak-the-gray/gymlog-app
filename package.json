@@ -1,6 +1,6 @@
 {
   "name": "gymlog-se",
-  "version": "1.0.7-SE",
+  "version": "1.0.8-SE",
   "private": true,
   "description": "Gym Log - offline workout log for Android, everything stays on the phone",
   "scripts": {
